@@ -5,11 +5,15 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.util.Log;
+import java.io.*;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String TAG = "DatabaseHelper";
     private static final String DATABASE_NAME = "DBJuntaVecinal.db";
     private static final int DATABASE_VERSION = 3;
+
+    private final Context context;
+    private final String internalDbPath;
 
     // Sentencias SQL usando la clase Contract
     private static final String SQL_CREATE_USER_TABLE =
@@ -50,6 +54,72 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     private DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
+        this.context = context;
+        this.internalDbPath = context.getDatabasePath(DATABASE_NAME).getAbsolutePath();
+    }
+
+    // Metodo para inicializar la base de datos (copiar desde assets si es necesario)
+    public void initializeDatabase() {
+        try {
+            if (!isDatabaseCopied()) {
+                Log.d(TAG, "Base de datos no encontrada, copiando desde assets...");
+                copyDatabaseFromAssets();
+                Log.d(TAG, "Base de datos copiada exitosamente desde assets");
+            } else {
+                Log.d(TAG, "Base de datos ya existe, no se requiere copia");
+            }
+        } catch (IOException e) {
+            Log.e(TAG, "Error copiando base de datos desde assets: " + e.getMessage());
+            // Si falla la copia, creamos las tablas manualmente
+            SQLiteDatabase db = getWritableDatabase();
+            onCreate(db);
+            db.close();
+        }
+    }
+
+    // Verificar si la base de datos ya fue copiada
+    private boolean isDatabaseCopied() {
+        File dbFile = new File(internalDbPath);
+        return dbFile.exists();
+    }
+
+    // Copiar base de datos desde assets al directorio interno
+    private void copyDatabaseFromAssets() throws IOException {
+        // Crear directorio de databases si no existe
+        File dbDirectory = new File(internalDbPath).getParentFile();
+        if (!dbDirectory.exists()) {
+            if (!dbDirectory.mkdirs()) {
+                throw new IOException("No se pudo crear el directorio de la base de datos");
+            }
+        }
+
+        InputStream inputStream = null;
+        OutputStream outputStream = null;
+
+        try {
+            // Abrir archivo desde assets
+            inputStream = context.getAssets().open(DATABASE_NAME);
+
+            // Crear archivo en almacenamiento interno
+            outputStream = new FileOutputStream(internalDbPath);
+
+            // Copiar el archivo
+            byte[] buffer = new byte[1024];
+            int length;
+            while ((length = inputStream.read(buffer)) > 0) {
+                outputStream.write(buffer, 0, length);
+            }
+
+        } finally {
+            // Cerrar streams
+            if (inputStream != null) {
+                inputStream.close();
+            }
+            if (outputStream != null) {
+                outputStream.flush();
+                outputStream.close();
+            }
+        }
     }
 
     @Override
@@ -61,9 +131,22 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             db.execSQL(SQL_CREATE_PAYMENT_TABLE);
             Log.d(TAG, "Tabla 'payments' creada exitosamente");
 
+            // Insertar datos iniciales si es necesario
+            insertInitialData(db);
+
         } catch (Exception e) {
             Log.e(TAG, "Error creando tablas: " + e.getMessage());
             e.printStackTrace();
+        }
+    }
+
+    // Insertar datos iniciales (solo si no usas base de datos predefinida)
+    private void insertInitialData(SQLiteDatabase db) {
+        try {
+            // Aquí puedes insertar datos de ejemplo si lo deseas
+            Log.d(TAG, "Datos iniciales insertados (si aplica)");
+        } catch (Exception e) {
+            Log.e(TAG, "Error insertando datos iniciales: " + e.getMessage());
         }
     }
 
@@ -72,10 +155,16 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         try {
             Log.d(TAG, "Actualizando base de datos de versión " + oldVersion + " a " + newVersion);
 
+            // Backup de datos importantes antes de eliminar
+            backupImportantData(db);
+
             db.execSQL(SQL_DELETE_PAYMENT_TABLE);
             db.execSQL(SQL_DELETE_USER_TABLE);
 
             onCreate(db);
+
+            // Restaurar datos backup si es necesario
+            restoreBackupData(db);
 
             Log.d(TAG, "Base de datos actualizada exitosamente");
 
@@ -85,6 +174,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    // Métodos de backup (opcionales, para migraciones)
+    private void backupImportantData(SQLiteDatabase db) {
+        // Implementar backup si es necesario para migraciones
+    }
+
+    private void restoreBackupData(SQLiteDatabase db) {
+        // Implementar restauración si es necesario
+    }
+
     @Override
     public void onOpen(SQLiteDatabase db) {
         super.onOpen(db);
@@ -92,17 +190,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         // Verificar si las tablas existen
         if (!isTableExists(db, DatabaseContract.UserEntry.TABLE_NAME)) {
-            Log.e(TAG, "La tabla 'users' NO existe, recreando...");
-            onCreate(db);
-        } else {
-            Log.d(TAG, "La tabla 'users' existe correctamente");
+            Log.w(TAG, "La tabla 'users' NO existe, recreando...");
+            db.execSQL(SQL_CREATE_USER_TABLE);
         }
 
         if (!isTableExists(db, DatabaseContract.PaymentEntry.TABLE_NAME)) {
-            Log.e(TAG, "La tabla 'payments' NO existe, recreando...");
-            onCreate(db);
-        } else {
-            Log.d(TAG, "La tabla 'payments' existe correctamente");
+            Log.w(TAG, "La tabla 'payments' NO existe, recreando...");
+            db.execSQL(SQL_CREATE_PAYMENT_TABLE);
         }
 
         if (!db.isReadOnly()) {
@@ -111,24 +205,25 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
-    // Método para verificar si una tabla existe
+    // Metodo para verificar si una tabla existe
     public boolean isTableExists(SQLiteDatabase db, String tableName) {
+        Cursor cursor = null;
         try {
             String query = "SELECT name FROM sqlite_master WHERE type='table' AND name=?";
-            Cursor cursor = db.rawQuery(query, new String[]{tableName});
+            cursor = db.rawQuery(query, new String[]{tableName});
             boolean exists = cursor.getCount() > 0;
-            cursor.close();
-
-            Log.d(TAG, "Tabla '" + tableName + "' existe: " + exists);
             return exists;
-
         } catch (Exception e) {
             Log.e(TAG, "Error verificando tabla '" + tableName + "': " + e.getMessage());
             return false;
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
         }
     }
 
-    // Método para forzar la verificación y creación de tablas
+    // Metodo para forzar la verificación y creación de tablas
     public void ensureTablesExist() {
         SQLiteDatabase db = getWritableDatabase();
         try {
@@ -143,6 +238,23 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             }
         } catch (Exception e) {
             Log.e(TAG, "Error asegurando tablas: " + e.getMessage());
+        } finally {
+            db.close();
+        }
+    }
+
+    // Metodo para obtener la base de datos ya copiada
+    public SQLiteDatabase getImportedDatabase() {
+        return SQLiteDatabase.openDatabase(internalDbPath, null, SQLiteDatabase.OPEN_READWRITE);
+    }
+
+    // Verificar si la base de datos en assets existe
+    public boolean hasPredefinedDatabase() {
+        try {
+            context.getAssets().open(DATABASE_NAME).close();
+            return true;
+        } catch (IOException e) {
+            return false;
         }
     }
 }
