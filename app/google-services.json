@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1020589089519",
+    "project_id": "jvecinal-9ed00",
+    "storage_bucket": "jvecinal-9ed00.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1020589089519:android:80d17a30f5afee8d45711a",
+        "android_client_info": {
+          "package_name": "com.koma.jvecinal"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCgG_LhlQ_ESQcYpfm4qaU-XDKmvvLg-cM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

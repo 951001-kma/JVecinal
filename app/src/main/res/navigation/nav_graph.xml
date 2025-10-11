@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/loginFragment">
+
+    <!-- Fragmento de Login -->
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.koma.jvecinal.models.LoginFragment"
+        android:label="Login"
+        tools:layout="@layout/fragment_login">
+
+        <action
+            android:id="@+id/action_loginFragment_to_dataFragment"
+            app:destination="@id/dataFragment" />
+    </fragment>
+
+    <!-- Fragmento de Datos Principal -->
+    <fragment
+        android:id="@+id/dataFragment"
+        android:name="com.koma.jvecinal.models.DataFragment"
+        android:label="Urbanización El Olivar"
+        tools:layout="@layout/fragment_data">
+
+        <!-- Acciones para navegar desde DataFragment -->
+        <action
+            android:id="@+id/action_data_to_acerca"
+            app:destination="@id/acercaFragment" />
+
+        <action
+            android:id="@+id/action_data_to_insert"
+            app:destination="@id/insertFragment" />
+
+        <action
+            android:id="@+id/action_data_to_managment"
+            app:destination="@id/managmentFragment" />
+
+        <action
+            android:id="@+id/action_data_to_payment"
+            app:destination="@id/paymentFragment" />
+
+        <action
+            android:id="@+id/action_data_to_report"
+            app:destination="@id/reportFragment" />
+
+        <!-- Acción para volver al login -->
+        <action
+            android:id="@+id/action_dataFragment_to_loginFragment"
+            app:destination="@id/loginFragment"
+            app:popUpTo="@id/loginFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- Fragments correspondientes a tu menú -->
+    <fragment
+        android:id="@+id/acercaFragment"
+        android:name="com.koma.jvecinal.models.AcercaFragment"
+        android:label="Acerca de"
+        tools:layout="@layout/fragment_acerca">
+
+        <!-- Acciones globales para navegar desde cualquier fragment -->
+        <action
+            android:id="@+id/action_global_acerca"
+            app:destination="@id/acercaFragment"
+            app:popUpTo="@id/dataFragment"
+            app:popUpToInclusive="false" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/insertFragment"
+        android:name="com.koma.jvecinal.models.InsertFragment"
+        android:label="Formulario de Registro"
+        tools:layout="@layout/fragment_insert">
+
+        <action
+            android:id="@+id/action_global_insert"
+            app:destination="@id/insertFragment"
+            app:popUpTo="@id/dataFragment"
+            app:popUpToInclusive="false" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/managmentFragment"
+        android:name="com.koma.jvecinal.models.ManagementFragment"
+        android:label="Administración de Datos"
+        tools:layout="@layout/fragment_management">
+
+        <action
+            android:id="@+id/action_global_managment"
+            app:destination="@id/managmentFragment"
+            app:popUpTo="@id/dataFragment"
+            app:popUpToInclusive="false" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/paymentFragment"
+        android:name="com.koma.jvecinal.models.PaymentFragment"
+        android:label="Formulario de Pagos"
+        tools:layout="@layout/fragment_payment">
+
+        <action
+            android:id="@+id/action_global_payment"
+            app:destination="@id/paymentFragment"
+            app:popUpTo="@id/dataFragment"
+            app:popUpToInclusive="false" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/reportFragment"
+        android:name="com.koma.jvecinal.models.ReportFragment"
+        android:label="Visualización de Reportes"
+        tools:layout="@layout/fragment_report">
+
+        <action
+            android:id="@+id/action_global_report"
+            app:destination="@id/reportFragment"
+            app:popUpTo="@id/dataFragment"
+            app:popUpToInclusive="false" />
+
+    </fragment>
+
+    <!-- Acción global para volver a DataFragment -->
+    <action
+        android:id="@+id/action_global_data"
+        app:destination="@id/dataFragment"
+        app:popUpTo="@id/dataFragment"
+        app:popUpToInclusive="true" />
+
+</navigation>

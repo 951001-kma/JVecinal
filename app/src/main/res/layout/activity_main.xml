@@ -18,11 +18,15 @@
             android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
             android:title="Utilidades"/>
 
-        <FrameLayout
-            android:id="@+id/fragmentContainer"
+        <!-- CAMBIA FrameLayout por FragmentContainerView para Navigation Component -->
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/nav_host_fragment"
+            android:name="androidx.navigation.fragment.NavHostFragment"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"/>
+            android:layout_weight="1"
+            app:defaultNavHost="true"
+            app:navGraph="@navigation/nav_graph" />
     </LinearLayout>
 
     <com.google.android.material.navigation.NavigationView

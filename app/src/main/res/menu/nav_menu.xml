@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:id="@+id/nav_acerca" android:title="Acerca de"/>
+    <item android:id="@+id/nav_data" android:title="Inicio"/>
     <item android:id="@+id/nav_insert" android:title="Fórmulario de registro"/>
     <item android:id="@+id/nav_managment" android:title="Administración de datos"/>
     <item android:id="@+id/nav_payment" android:title="Formulario de Pagos"/>
